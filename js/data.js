@@ -81,12 +81,12 @@ const DEFAULT_ROLES = ['Manager', 'Dokter', 'Admin', 'Groomer', 'Helper'];
                        di Kelola → Karyawan. Kosong = karyawan itu belum
                        bisa login ke lapor.html.                          */
 const SEED_KARYAWAN = [
-  { id: 'risa',    nama: 'Risa Tineke Runtuwene',      role: 'Admin',   pokok: 2250000, operasional: 750000,  makan: 450000, aktif: true, mulai: '2024-01-01', bank: '', norek: '', cabang: 'mdo', username: '', authUid: '' },
-  { id: 'elsi',    nama: 'Drh. Elsi Enjels Sinamohina', role: 'Dokter',  pokok: 3250000, operasional: 1000000, makan: 450000, aktif: true, mulai: '2024-01-01', bank: '', norek: '', cabang: 'mdo', username: '', authUid: '' },
-  { id: 'anas',    nama: 'Drh. Anastasia I.I. Bria',   role: 'Dokter',  pokok: 3250000, operasional: 1000000, makan: 450000, aktif: true, mulai: '2024-01-01', bank: '', norek: '', cabang: 'mdo', username: '', authUid: '' },
-  { id: 'michiko', nama: 'Michiko Supit',              role: 'Groomer', pokok: 1300000, operasional: 700000,  makan: 450000, aktif: true, mulai: '2024-01-01', bank: '', norek: '', cabang: 'tmh', username: '', authUid: '' },
-  { id: 'ayrin',   nama: 'Ayrin Kosman',               role: 'Groomer', pokok: 2000000, operasional: 0,       makan: 450000, aktif: true, mulai: '2024-01-01', bank: '', norek: '', cabang: 'mdo', username: '', authUid: '' },
-  { id: 'gracia',  nama: 'Gracia Rumengan',            role: 'Groomer', pokok: 1300000, operasional: 0,       makan: 450000, aktif: true, mulai: '2026-06-01', bank: '', norek: '', cabang: 'mdo', username: '', authUid: '' },
+  { id: 'risa',    nama: 'Risa Tineke Runtuwene',      role: 'Admin',   pokok: 2250000, operasional: 750000,  makan: 450000, bpjs: 50000, aktif: true, mulai: '2024-01-01', bank: '', norek: '', cabang: 'mdo', username: '', authUid: '' },
+  { id: 'elsi',    nama: 'Drh. Elsi Enjels Sinamohina', role: 'Dokter',  pokok: 3250000, operasional: 1000000, makan: 450000, bpjs: 50000, aktif: true, mulai: '2024-01-01', bank: '', norek: '', cabang: 'mdo', username: '', authUid: '' },
+  { id: 'anas',    nama: 'Drh. Anastasia I.I. Bria',   role: 'Dokter',  pokok: 3250000, operasional: 1000000, makan: 450000, bpjs: 50000, aktif: true, mulai: '2024-01-01', bank: '', norek: '', cabang: 'mdo', username: '', authUid: '' },
+  { id: 'michiko', nama: 'Michiko Supit',              role: 'Groomer', pokok: 1300000, operasional: 700000,  makan: 450000, bpjs: 50000, aktif: true, mulai: '2024-01-01', bank: '', norek: '', cabang: 'tmh', username: '', authUid: '' },
+  { id: 'ayrin',   nama: 'Ayrin Kosman',               role: 'Groomer', pokok: 2000000, operasional: 0,       makan: 450000, bpjs: 50000, aktif: true, mulai: '2024-01-01', bank: '', norek: '', cabang: 'mdo', username: '', authUid: '' },
+  { id: 'gracia',  nama: 'Gracia Rumengan',            role: 'Groomer', pokok: 1300000, operasional: 0,       makan: 450000, bpjs: 50000, aktif: true, mulai: '2026-06-01', bank: '', norek: '', cabang: 'mdo', username: '', authUid: '' },
 ];
 
 /* ID klinik tetap — dipakai sebagai jalur koleksi Firestore bersama
@@ -104,6 +104,9 @@ function emailDariUsername(u) {
 window.DOMAIN_KARYAWAN = DOMAIN_KARYAWAN;
 window.emailDariUsername = emailDariUsername;
 
+/* Tunjangan BPJS: default tiap karyawan (bisa diubah per karyawan di Kelola). */
+const DEFAULT_BPJS = 50000;
+
 /* ---------- Membuat baris gaji kosong untuk seorang karyawan ---------- */
 function barisBaruUntuk(emp, tarif) {
   const t = (tarif || DEFAULT_TARIF)[emp.role] || DEFAULT_TARIF.Helper;
@@ -118,6 +121,7 @@ function barisBaruUntuk(emp, tarif) {
     operasional: +emp.operasional || 0,
     qty, rate,
     makan: +emp.makan || 0,
+    bpjs: emp.bpjs === undefined ? DEFAULT_BPJS : (+emp.bpjs || 0),
     tunjLain: 0, denda: 0, hutang: 0, catatan: '',
   };
 }
@@ -150,6 +154,7 @@ function hitung(row) {
     { label: 'Tunjangan Operasional', nilai: n(row.operasional) },
     ...barisBonus,
     { label: 'Tunjangan Makan',       nilai: n(row.makan) },
+    { label: 'Tunjangan BPJS',        nilai: n(row.bpjs) },
     { label: 'Tunjangan Lain',        nilai: n(row.tunjLain) },
   ];
 
@@ -163,7 +168,7 @@ function hitung(row) {
 
   return {
     bonus, totalBonus, pendapatan, potonganList,
-    tetap: n(row.pokok) + n(row.operasional) + n(row.makan) + n(row.tunjLain),
+    tetap: n(row.pokok) + n(row.operasional) + n(row.makan) + n(row.bpjs) + n(row.tunjLain),
     bruto, potongan, total: bruto - potongan,
   };
 }
@@ -194,6 +199,7 @@ function seedPayroll() {
     row.pokok = o.pokok || 0;
     row.operasional = o.operasional || 0;
     row.makan = o.makan || 0;
+    row.bpjs = 0; // data historis Jan–Jul 2026 dibuat sebelum ada Tunjangan BPJS
     row.denda = o.denda || 0;
     row.hutang = o.hutang || 0;
     KOMPONEN.forEach((k) => {
