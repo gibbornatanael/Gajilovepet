@@ -48,7 +48,7 @@ function migrasiBaris(r) {
   });
   const bersih = { empId: r.empId, nama: r.nama, role: r.role,
     pokok: +r.pokok || 0, operasional: +r.operasional || 0, qty, rate,
-    makan: +r.makan || 0, tunjLain: +r.tunjLain || 0,
+    makan: +r.makan || 0, bpjs: +r.bpjs || 0, tunjLain: +r.tunjLain || 0,
     denda: +r.denda || 0, hutang: +r.hutang || 0, catatan: r.catatan || '' };
   return bersih;
 }
@@ -59,6 +59,20 @@ function migrasiBaris(r) {
    DEFAULT_TARIF (0 bila tak ada) — tarif sebenarnya diatur pemilik di Setting → Tarif Bonus Default atau
    per karyawan tiap bulan. Aman dijalankan berulang. */
 function lengkapiKomponen(s) {
+  // Tunjangan BPJS (Nov 2026): karyawan lama diberi default Rp50.000, dan
+  // baris gaji dari bulan berjalan ke depan yang belum punya kolom bpjs ikut
+  // diisi dari karyawannya. Bulan-bulan sebelumnya SENGAJA dibiarkan 0 (tidak
+  // mengubah gaji yang sudah lewat). Aman dijalankan berulang.
+  (s.karyawan || []).forEach((e) => { if (e.bpjs === undefined) e.bpjs = DEFAULT_BPJS; });
+  const d0 = new Date();
+  const mulaiBpjs = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}`;
+  Object.entries(s.payroll || {}).forEach(([k, list]) => {
+    list.forEach((r) => {
+      if (r.bpjs !== undefined) return;
+      const e = (s.karyawan || []).find((x) => x.id === r.empId);
+      r.bpjs = (k >= mulaiBpjs && e) ? (+e.bpjs || 0) : 0;
+    });
+  });
   Object.values(s.payroll || {}).forEach((list) => {
     list.forEach((r) => {
       r.qty = r.qty || {};
@@ -575,7 +589,7 @@ function renderDashboard() {
   grafik($('#chartKomposisi'), {
     rows: data.map((r) => {
       const h = hitung(r);
-      const tetap = (+r.pokok || 0) + (+r.operasional || 0) + (+r.makan || 0) + (+r.tunjLain || 0);
+      const tetap = (+r.pokok || 0) + (+r.operasional || 0) + (+r.makan || 0) + (+r.bpjs || 0) + (+r.tunjLain || 0);
       return { label: namaPendek(r.nama), values: [tetap, h.totalBonus], extra: `Potongan ${rp(h.potongan)} • Diterima ${rp(h.total)}` };
     }),
     series: [{ name: 'Gaji tetap & tunjangan', color: 'var(--series-1)' }, { name: 'Bonus', color: 'var(--series-2)' }],
@@ -794,6 +808,9 @@ function renderRinci(data) {
         </div>
         <div class="f-row">
           <label class="field"><span class="f-label">Tunjangan makan</span>${f('makan', r.makan, 50000)}</label>
+          <label class="field"><span class="f-label">Tunjangan BPJS</span>${f('bpjs', r.bpjs, 10000)}</label>
+        </div>
+        <div class="f-row">
           <label class="field"><span class="f-label">Tunjangan lain</span>${f('tunjLain', r.tunjLain, 50000)}</label>
         </div>
 
@@ -1178,7 +1195,7 @@ function renderTahunan() {
   grafik($('#chartTren'), {
     rows: keys.map((k, i) => {
       const d = rows(k);
-      const tetap = d.reduce((s, r) => s + (+r.pokok || 0) + (+r.operasional || 0) + (+r.makan || 0) + (+r.tunjLain || 0), 0);
+      const tetap = d.reduce((s, r) => s + (+r.pokok || 0) + (+r.operasional || 0) + (+r.makan || 0) + (+r.bpjs || 0) + (+r.tunjLain || 0), 0);
       const bon = d.reduce((s, r) => s + hitung(r).totalBonus, 0);
       return { label: NAMA_BULAN[i].slice(0, 3), values: [tetap, bon] };
     }),
@@ -1245,6 +1262,10 @@ function renderKaryawan() {
         <div class="f-row">
           <label class="field"><span class="f-label">Tunjangan makan</span>
             <input type="number" step="50000" data-k="${i}" data-f="makan" value="${+e.makan || 0}"></label>
+          <label class="field"><span class="f-label">Tunjangan BPJS</span>
+            <input type="number" step="10000" data-k="${i}" data-f="bpjs" value="${+e.bpjs || 0}"></label>
+        </div>
+        <div class="f-row">
           <label class="field"><span class="f-label">Mulai bekerja</span>
             <input type="date" data-k="${i}" data-f="mulai" value="${esc(e.mulai || '')}"></label>
         </div>
@@ -1304,7 +1325,7 @@ $('#karyawanList').addEventListener('input', (e) => {
   const k = state.karyawan[Number(el.dataset.k)];
   const f = el.dataset.f;
   if (f === 'aktif') k.aktif = el.value === '1';
-  else if (['pokok', 'operasional', 'makan'].includes(f)) k[f] = Number(el.value) || 0;
+  else if (['pokok', 'operasional', 'makan', 'bpjs'].includes(f)) k[f] = Number(el.value) || 0;
   else k[f] = el.value;
   if (f === 'nama' || f === 'role') {
     // sinkronkan ke baris gaji yang belum dicetak (semua periode)
@@ -1359,7 +1380,7 @@ $('#btnTambahKaryawan').addEventListener('click', () => {
   const nama = prompt('Nama lengkap karyawan baru:');
   if (!nama) return;
   const id = nama.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 18) + '-' + Math.random().toString(36).slice(2, 5);
-  state.karyawan.push({ id, nama: nama.trim(), role: state.roles[0] || 'Karyawan', pokok: 0, operasional: 0, makan: 0, aktif: true, mulai: '', bank: '', norek: '', cabang: CABANG[0], username: '', authUid: '' });
+  state.karyawan.push({ id, nama: nama.trim(), role: state.roles[0] || 'Karyawan', pokok: 0, operasional: 0, makan: 0, bpjs: DEFAULT_BPJS, aktif: true, mulai: '', bank: '', norek: '', cabang: CABANG[0], username: '', authUid: '' });
   simpan(true); renderKaryawan(); toast('Karyawan ditambahkan — lengkapi datanya');
 });
 
