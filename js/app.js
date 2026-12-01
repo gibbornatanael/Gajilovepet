@@ -1173,6 +1173,8 @@ function renderTahunan() {
     <div class="stat"><div class="k">Total Bonus</div><div class="v">${rp(bonusTahun)}</div><div class="d">${totalTahun ? ((bonusTahun / totalTahun) * 100).toFixed(1) : 0}% dari total</div></div>
     <div class="stat"><div class="k">Total Clients</div><div class="v">${clientsTahun.toLocaleString('id-ID')}</div></div>`;
 
+  renderDaftarGaji();
+
   // Daftar karyawan yang muncul di tahun ini
   const ids = [];
   keys.forEach((k) => rows(k).forEach((r) => { if (!ids.includes(r.empId)) ids.push(r.empId); }));
@@ -1216,6 +1218,42 @@ function renderTahunan() {
 
   $('#btnExportCsv').onclick = () => exportCsv(y, keys, perKaryawan, totalTahun);
   $('#btnCetakRekap').onclick = () => cetak(`<h2>Rekap Gaji ${esc(state.profil.nama)} — ${y}</h2>` + t.outerHTML);
+}
+
+/* Daftar gaji per karyawan untuk bulan yang dipilih di dropdown periode. */
+function renderDaftarGaji() {
+  const data = rows(periode);
+  const label = labelPeriode(periode);
+  $('#daftarGajiBulan').textContent = label;
+  $('#daftarGajiSub').textContent = data.length
+    ? `${data.length} karyawan • sesuai bulan yang dipilih di kanan atas`
+    : 'Sesuai bulan yang dipilih di kanan atas';
+
+  const t = $('#tblDaftarGaji');
+  if (!data.length) {
+    t.innerHTML = `<tbody><tr><td colspan="6" class="muted">Belum ada data gaji untuk ${esc(label)}.</td></tr></tbody>`;
+    $('#btnCetakDaftarGaji').onclick = () => toast('Belum ada data bulan ini');
+    return;
+  }
+
+  const hasil = data.map((r) => ({ r, h: hitung(r) }));
+  const jml = (f) => hasil.reduce((s, x) => s + f(x), 0);
+  t.innerHTML = `
+    <thead><tr><th>Karyawan</th><th>Posisi</th><th>Gaji tetap</th><th>Bonus</th><th>Potongan</th><th>Diterima</th></tr></thead>
+    <tbody>${hasil.map(({ r, h }) => `<tr>
+      <td>${esc(r.nama)}</td><td>${esc(r.role)}</td>
+      <td class="num">${rp(h.tetap)}</td>
+      <td class="num">${rp(h.totalBonus)}</td>
+      <td class="num">${h.potongan ? '−' + rp(h.potongan) : '—'}</td>
+      <td class="num"><b>${rp(h.total)}</b></td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="2">Total</td>
+      <td class="num">${rp(jml((x) => x.h.tetap))}</td>
+      <td class="num">${rp(jml((x) => x.h.totalBonus))}</td>
+      <td class="num">${jml((x) => x.h.potongan) ? '−' + rp(jml((x) => x.h.potongan)) : '—'}</td>
+      <td class="num">${rp(jml((x) => x.h.total))}</td></tr></tfoot>`;
+
+  $('#btnCetakDaftarGaji').onclick = () =>
+    cetak(`<h2>${esc(state.profil.nama)} — Daftar Gaji ${esc(label)}</h2>` + t.outerHTML);
 }
 
 function exportCsv(y, keys, perKaryawan, totalTahun) {
