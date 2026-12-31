@@ -979,3 +979,34 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
 .kasbon-status.disetujui { background: color-mix(in srgb, var(--good) 16%, var(--surface-1));   color: var(--good); }
 .kasbon-status.ditolak   { background: color-mix(in srgb, var(--danger) 14%, var(--surface-1)); color: var(--danger); }
 .stat .v small { font-size: .7rem; font-weight: 500; color: var(--muted, #888); letter-spacing: 0; }
+
+/* ========================= MENU PERFORMA ========================= */
+.perfm-orang { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 6px; -webkit-overflow-scrolling: touch; }
+.perfm-nama {
+  flex: none; display: flex; align-items: center; gap: 8px; cursor: pointer; font: inherit; font-size: .875rem; font-weight: 550;
+  padding: 8px 8px 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+}
+.perfm-nama b { min-width: 24px; padding: 1px 6px; border-radius: 999px; background: var(--surface-2); font-size: .75rem; text-align: center; }
+.perfm-nama.is-active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.perfm-nama.is-active b { background: rgba(255,255,255,.25); }
+.tbl.perfm-tbl { min-width: 0; }
+.tbl.perfm-tbl th, .tbl.perfm-tbl td { text-align: left; vertical-align: top; padding: 9px 4px; white-space: normal; }
+.tbl.perfm-tbl thead th { font-size: .66rem; letter-spacing: .02em; vertical-align: bottom; }
+.perfm-tbl th i { display: block; font-style: normal; font-size: 1rem; line-height: 1.4; }
+.tbl.perfm-tbl th:first-child, .tbl.perfm-tbl td:first-child { width: 1%; padding-right: 8px; white-space: nowrap; }
+.perfm-tbl td:first-child b { display: block; font-size: 1.15rem; line-height: 1.2; }
+.perfm-tbl td:first-child small { color: var(--text-muted); font-size: .72rem; }
+.perfm-tbl .perfm-minggu td:first-child * { color: var(--danger); }
+.perfm-sel { display: flex; flex-wrap: wrap; gap: 4px; min-width: 46px; max-width: 320px; }
+.perfm-jam {
+  font: inherit; font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
+  padding: 4px 6px; border: 0; border-radius: 8px; background: var(--brand-soft); color: var(--brand-ink);
+}
+.perfm-nihil { display: inline-block; color: var(--border-strong); padding: 4px 6px; }
+.perfm-foto {
+  width: min(92vw, 420px); border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface-1); color: var(--text-primary); padding: 18px;
+}
+.perfm-foto::backdrop { background: rgba(0,0,0,.55); }
+.perfm-foto img { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: var(--radius-sm); }
+.perfm-foto #perfmFotoIsi { margin: 12px 0; }

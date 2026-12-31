@@ -4,7 +4,7 @@
    saat online), jatuh ke cache kalau offline. Firebase & CDN tidak di-cache.
    Naikkan VERSI setiap kali menerbitkan perubahan besar.
    ========================================================================= */
-const VERSI = 'lovepet-v34';
+const VERSI = 'lovepet-v36';
 const ISI = [
   './',
   './index.html',
@@ -20,6 +20,7 @@ const ISI = [
   './js/slip-terbit.js',
   './js/kasbon.js',
   './js/published.js',
+  './js/performa.js',
   './js/chat.js',
   './js/ayat.js',
   './js/neraca.js',
