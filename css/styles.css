@@ -1002,6 +1002,9 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
   font: inherit; font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
   padding: 4px 6px; border: 0; border-radius: 8px; background: var(--brand-soft); color: var(--brand-ink);
 }
+.perfm-thumb { width: 56px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; text-align: center; }
+.perfm-thumb img { display: block; width: 56px; height: 56px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); }
+.perfm-thumb span { display: block; margin-top: 2px; font-size: .72rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--brand-ink); }
 .perfm-nihil { display: inline-block; color: var(--border-strong); padding: 4px 6px; }
 .perfm-foto {
   width: min(92vw, 420px); border: 1px solid var(--border); border-radius: var(--radius);

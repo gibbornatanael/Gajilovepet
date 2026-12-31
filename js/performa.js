@@ -92,14 +92,14 @@ function gambar() {
   const kolom = KOMPONEN.filter((k) => banyak(k.id)).sort((a, b) => banyak(b.id) - banyak(a.id));
   const tanggal = Array.from(new Set(punya.map((d) => d.tanggal))).sort();
   const sel = (tgl, kat) => punya.map((d) => (d.tanggal === tgl && d.kategori === kat)
-    ? `<button type="button" class="perfm-jam" data-i="${docs.indexOf(d)}">${jam(d)}</button>` : '').join('')
+    ? tombol(d) : '').join('')
     || '<span class="perfm-nihil">·</span>';
 
   q('#perfmIsi').innerHTML = `
     <div class="card">
       <div class="card-head">
         <h2>${esc(orang.nama)} <span class="chip">${esc(orang.role || '')}</span></h2>
-        <p class="muted">${punya.length} laporan di ${tanggal.length} hari · angka di tabel = jam laporan masuk (WITA). Ketuk jam untuk melihat fotonya.</p>
+        <p class="muted">${punya.length} laporan di ${tanggal.length} hari · jam = saat laporan masuk (WITA). Ketuk foto untuk memperbesar.</p>
       </div>
       <div class="table-scroll">
         <table class="tbl perfm-tbl">
@@ -112,6 +112,14 @@ function gambar() {
         </table>
       </div>
     </div>`;
+}
+
+/* foto bukti kecil + jam; tanpa foto (sudah > 90 hari) tinggal jamnya */
+function tombol(d) {
+  const i = docs.indexOf(d);
+  return d.foto
+    ? `<button type="button" class="perfm-thumb" data-i="${i}"><img src="${esc(d.foto)}" alt="Foto bukti" loading="lazy" decoding="async"><span>${jam(d)}</span></button>`
+    : `<button type="button" class="perfm-jam" data-i="${i}">${jam(d)}</button>`;
 }
 
 function bukaFoto(d) {
