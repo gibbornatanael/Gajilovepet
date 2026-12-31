@@ -227,7 +227,7 @@ function totalBulan(key) { return rows(key).reduce((s, r) => s + hitung(r).total
    balik dan mengisi slot yang ditinggalkan Kasbon (yang sekarang jadi
    sub-tab di Gaji/Bonus). Chat tetap ikon — cuma dia yang tersisa di
    topbar, jadi tidak sesak lagi. */
-const VIEWS = ['dashboard', 'gaji', 'jurnal', 'published', 'chat', 'kelola'];
+const VIEWS = ['dashboard', 'gaji', 'jurnal', 'performa', 'published', 'chat', 'kelola'];
 
 /* Nama tab lama (dari sebelum digabung) tetap dikenali — dipakai oleh
    pindahView('slip') dkk. di berkas ini sendiri, dan supaya tautan/hash
@@ -362,6 +362,7 @@ function render(hanya) {
   if (aktif === 'gaji' || aktif === 'slip')    renderSlipView();
   if ((aktif === 'gaji' || aktif === 'kasbon') && window.Kasbon) window.Kasbon.segarkan();
   if (aktif === 'gaji' || aktif === 'tahunan') renderTahunan();
+  if (aktif === 'performa' && window.Performa) window.Performa.segarkan(periode);
   if (aktif === 'published' && window.Published) window.Published.segarkan();
   if (aktif === 'chat' && window.ChatPemilik) window.ChatPemilik.segarkan();
   // 'jurnal' = view gabungan Jurnal/Neraca — sama, disegarkan sekaligus.

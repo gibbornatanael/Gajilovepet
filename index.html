@@ -41,6 +41,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.8h9l4 4v14.4H6z"/><path d="M15 2.8v4.2h4"/><path d="M9 12h6M9 15.5h6"/></svg>
       <span>Gaji/Bonus</span>
     </button>
+    <button class="tabitem" data-view="performa">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v15H4zM4 10h16M8.5 3v4M15.5 3v4"/><path d="M8.5 15l2.3 2.2 4.5-4.4"/></svg>
+      <span>Performa</span>
+    </button>
     <button class="tabitem" data-view="published">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
       <span>Published</span>
@@ -380,6 +384,21 @@
            sudah disetujui, laporan performa, kasbon) tanpa login satu-satu.
            Pilih nama lewat dropdown. Isinya read-only; tombol aksi tetap di
            tab masing-masing (Slip Gaji, Kasbon, Chat). -->
+      <section class="view" id="view-performa">
+        <div class="page-head">
+          <h1>Performa</h1>
+          <p class="muted">Kapan tiap karyawan mengerjakan apa — <strong id="perfmBulan"></strong>. Ganti bulan di kanan atas.</p>
+        </div>
+        <div class="perfm-orang" id="perfmOrang"></div>
+        <div id="perfmIsi"></div>
+        <dialog class="perfm-foto" id="perfmFoto" aria-labelledby="perfmFotoJudul">
+          <h2 id="perfmFotoJudul"></h2>
+          <p class="muted" id="perfmFotoKet"></p>
+          <div id="perfmFotoIsi"></div>
+          <button type="button" class="btn btn-block" data-tutup>Tutup</button>
+        </dialog>
+      </section>
+
       <section class="view" id="view-published">
         <div class="page-head">
           <h1>Published</h1>
@@ -567,6 +586,7 @@
 <script type="module" src="js/slip-terbit.js"></script>
 <script type="module" src="js/kasbon.js"></script>
 <script type="module" src="js/published.js"></script>
+<script type="module" src="js/performa.js"></script>
 <script type="module" src="js/neraca.js"></script>
 <script type="module" src="js/jurnal.js"></script>
 <script type="module" src="js/chat.js"></script>
